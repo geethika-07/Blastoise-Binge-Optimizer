@@ -2,109 +2,199 @@
 
 > Optimize your free time. Watch smarter, not longer.
 
-Blastoise is a smart content curation engine that helps you decide what to watch based on your available time and current mood. Featuring an AI-powered Binge Optimizer, it scores your entire media collection and builds the perfect viewing session, complete with Gemini AI-generated reviews.
+Blastoise is a movie, TV and anime recommendation app that answers one question: **"What should I watch with the time I have right now?"**
+
+Tell it how much free time you have and what mood you're in. It scores everything in your personal collection, ranks the best matches with Google Gemini, and builds a viewing session that fits your time, with a short AI explanation of why each pick works.
+
+*(This repository is a copy of the DBMS course project, published here as **MovieRecommendation**.)*
+
+---
+
+## ✨ Features
+
+| Feature | What it does |
+|---|---|
+| 🧠 **Binge Optimizer** | Picks the best titles from your collection for your available time and mood, using a scoring algorithm plus Gemini AI re-ranking |
+| 📚 **Collections** | Save movies, TV shows and anime into custom lists and track each as *unwatched*, *watching* or *completed* |
+| 🏆 **Tier Lists** | Drag-and-drop ranking into S / A / B / C / D tiers; your rankings feed back into the optimizer |
+| 🔍 **Search** | Look up any title through the OMDB API and add it to a collection |
+| 🤖 **AI Critic Consensus** | Gemini generates a review summary and sentiment score for each title, in the background |
+| 👤 **Profiles & Friends** | Public profiles, avatars, friend requests and privacy settings |
+| 🔐 **Authentication** | Register / login with hashed passwords and JWT sessions |
+
+---
+
+## 🧠 How the Binge Optimizer Works
+
+When you request a session, the backend runs two phases.
+
+### Phase 1: Heuristic scoring
+
+Every unique title in your collections gets a score of up to roughly 125 points:
+
+| Signal | Max points | How it's calculated |
+|---|---|---|
+| Duration fit | 25 | Movie fits your time: +25. Up to 25% over: +10. Longer: 0. TV/anime: +15 |
+| Mood match | 30 | The mood maps to a set of genres (e.g. *intense* → action, thriller, crime, war). +10 per matching genre |
+| Genre filter | 20 | +20 if the title has the genre you explicitly picked |
+| Your tier list | 25 | S=5, A=4, B=3, C=2, D=1, multiplied by 5 |
+| IMDb rating | 15 | `(rating / 10) × 15` |
+| AI critic sentiment | 10 | `(sentimentScore / 10) × 10` |
+
+Titles are never hard-excluded. Poor fits just sink to the bottom. The top 10 move on.
+
+### Phase 2: Gemini re-ranking
+
+The top 10 candidates, with their scores, tiers and runtimes, are sent to **Gemini 2.0 Flash**, which returns JSON containing:
+
+- `rankedTitles`: the final order
+- `blurbs`: a one-sentence reason each title suits your mood
+- `sessionNote`: a summary of the session's overall vibe
+
+Each session is saved to the `BingeSession` table so you can revisit it.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** React, Vite, GSAP, Anime.js (CSS styling with custom aesthetic)
-- **Backend:** Node.js, Express.js
-- **Database:** SQLite (managed via Prisma ORM)
-- **AI Integrations:** Google Gemini 2.0 Flash
-- **External APIs:** OMDB API (for media fetching)
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, Vite, React Router, dnd-kit (drag & drop), GSAP, Anime.js |
+| Backend | Node.js, Express 5 |
+| Database | SQLite via Prisma ORM |
+| Auth | JWT, bcryptjs |
+| AI | Google Gemini 2.0 Flash |
+| External data | OMDB API |
+| Deployment | Vercel (frontend config included) |
+
+---
+
+## 📁 Project Structure
+
+```
+.
+├── assets/                  # Team photos
+├── Readme/                  # In-depth docs per feature
+│   ├── authentication.md
+│   ├── binge-optimizer.md
+│   ├── collections.md
+│   ├── database.md
+│   └── tierlist.md
+├── er.mermaid               # Entity-relationship diagram
+├── backend/
+│   ├── prisma/              # schema.prisma + SQLite database
+│   ├── database/schema.sql  # Raw SQL schema
+│   └── src/
+│       ├── controllers/     # auth, binge, collection, media, tierlist, user
+│       ├── routes/
+│       ├── services/        # bingeService, geminiService, mediaService
+│       ├── middleware/      # JWT auth (protect / optionalProtect)
+│       └── server.js
+└── frontend/
+    └── src/
+        ├── pages/           # Dashboard, Collection, TierList, Search, Profile, ...
+        ├── components/      # Navbar, Footer, Cursor
+        ├── context/         # AuthContext
+        ├── hooks/           # useFetchMedia
+        └── services/        # OMDB client
+```
 
 ---
 
 ## 🚀 Getting Started
 
-Follow these steps to run the application locally on your machine.
-
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v18+ recommended)
-- `npm` (comes with Node)
 
-### 1. Setup the Backend
+- [Node.js](https://nodejs.org/) v18 or newer
+- A free [OMDB API key](https://www.omdbapi.com/apikey.aspx)
+- A free [Google Gemini API key](https://aistudio.google.com/app/apikey)
 
-Open a terminal and navigate to the backend directory:
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/geethika-07/MovieRecommendation.git
+cd MovieRecommendation
+```
+
+### 2. Set up the backend
+
 ```bash
 cd backend
-```
-
-Install dependencies:
-```bash
 npm install
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 ```
 
-Set up your environment variables:
-1. Copy the example file: `cp .env.example .env`
-2. Open `.env` and make sure the following essential keys are set:
-   - `DATABASE_URL="file:./prisma/dev.db"` (default for SQLite)
-   - `OMDB_API_KEY="your_omdb_key"` (Required for fetching movies)
-   - `GEMINI_API_KEY="your_gemini_key"` (Required for AI reviews and binge optimizer)
+Open `backend/.env` and set at least:
 
-Initialize the database:
+```env
+PORT=5000
+DATABASE_URL="file:./dev.db"
+JWT_SECRET="a-long-random-string"
+OMDB_API_KEY="your_omdb_key"
+GEMINI_API_KEY="your_gemini_key"
+FRONTEND_URL="http://localhost:5173"
+```
+
+Create the database and start the server:
+
 ```bash
 npx prisma generate
 npx prisma db push
-```
-
-Start the backend server:
-```bash
 npm run dev
 ```
-*The backend will run on `http://localhost:5000`.*
 
-### 2. Setup the Frontend
+The API runs at **http://localhost:5000**.
 
-Open a **new** terminal and navigate to the frontend directory:
+### 3. Set up the frontend
+
+In a **new terminal**:
+
 ```bash
 cd frontend
-```
-
-Install dependencies:
-```bash
 npm install
 ```
 
-Start the frontend development server:
+Create `frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+VITE_OMDB_API_KEY=your_omdb_key
+```
+
 ```bash
 npm run dev
 ```
-*The frontend will run on `http://localhost:5173` (or whatever port Vite assigns).*
+
+The app runs at **http://localhost:5173**.
 
 ---
 
-## 🗄️ Database Management
 
-Blastoise uses **Prisma** with a local SQLite database (`backend/prisma/dev.db`).
 
-### Viewing & Editing Data (GUI)
-The easiest way to view or edit the database is using Prisma Studio. In the `backend` folder, run:
+## 🗄️ Database
+
+SQLite managed through Prisma. Main entities:
+
+- **User**, **UserPreference**, **UserFriendship**, **UserAvatar**
+- **Media**, **Genre**, **Review**, **AIReviewSummary**, **MediaEmbedding**
+- **Collection**, **CollectionItem**, **UserMediaStatus**
+- **TierList**, **TierListItem**
+- **BingeSession**
+
+The schema follows 3NF. Movie data lives only in `Media`, and collections and tier lists reference it by ID. See [`Readme/database.md`](Readme/database.md) for the normalization notes and [`er.mermaid`](er.mermaid) for the ER diagram.
+
+**Browse or edit data:**
+
 ```bash
+cd backend
 npx prisma studio
 ```
-This will open a beautiful web interface at `http://localhost:5556` where you can see all your tables and data.
 
-### Running SQL Queries
-If you want to run raw SQL queries against the database, you can use the SQLite command line tool:
+**Run raw SQL:**
+
 ```bash
-# From the backend directory
 sqlite3 prisma/dev.db
-```
-Then you can run queries like:
-```sql
-SELECT * FROM User;
-SELECT title, type, releaseDate FROM Media;
-.exit
 ```
 
 ---
 
-## 👤 Authors
-
-- **Aaryan Degama**
-- **Manas Singh**
-- **Jalendu Pandey**
-- **Geethika**
-- **Archee Jaiswal**
