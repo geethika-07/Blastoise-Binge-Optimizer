@@ -1,6 +1,15 @@
 # 🎬 Blastoise – The Binge Optimizer
-**Live demo:** https://blastoise-binge-optimizer.vercel.app
-_The first request may take about a minute while the server wakes up._
+<div align="center">
+
+## 🚀 [Try the Live Demo](https://blastoise-binge-optimizer.vercel.app)
+
+[![Live Demo](https://img.shields.io/badge/🍿_Live_Demo-Watch_Smarter-00E5FF?style=for-the-badge)](https://blastoise-binge-optimizer.vercel.app)
+[![Frontend](https://img.shields.io/badge/Frontend-Vercel-000000?style=for-the-badge&logo=vercel)](https://blastoise-binge-optimizer.vercel.app)
+![Backend](https://img.shields.io/badge/Backend-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
+
+*⏳ The first request may take about a minute while the server wakes up.*
+
+</div>
 > Optimize your free time. Watch smarter, not longer.
 
 Blastoise is a movie, TV and anime recommendation app that answers one question: **"What should I watch with the time I have right now?"**
