@@ -9,7 +9,7 @@ export const generateReviewSummary = async (mediaId, title, synopsis) => {
     if (!apiKey) throw new Error("Gemini API key is missing");
 
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
 
     const prompt = `Act as an expert movie and TV show critic. Based on the following media title and synopsis, generate a synthetic but highly realistic and engaging "general consensus review summary" that sounds like an aggregation of top critic reviews. 
     Also, assign a sentiment score from 1.0 to 10.0 (10 being overwhelmingly positive masterpiece).
@@ -36,14 +36,14 @@ export const generateReviewSummary = async (mediaId, title, synopsis) => {
       update: {
         summaryText: parsed.summary,
         sentimentScore: parsed.sentimentScore,
-        llmModelUsed: "gemini-2.0-flash",
+        llmModelUsed: "gemini-3.5-flash-lite",
         generatedAt: new Date()
       },
       create: {
         mediaId: mediaId,
         summaryText: parsed.summary,
         sentimentScore: parsed.sentimentScore,
-        llmModelUsed: "gemini-2.0-flash"
+        llmModelUsed: "gemini-3.5-flash-lite"
       }
     });
 

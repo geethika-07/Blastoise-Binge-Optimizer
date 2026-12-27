@@ -45,13 +45,13 @@ export const createBingeSession = async (req, res) => {
       if (!apiKey) throw new Error('No Gemini API key');
 
       const genAI = new GoogleGenerativeAI(apiKey);
-      const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+      const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash-lite' });
 
       const prompt   = buildGeminiPrompt(algorithmicResults, { timeMins, moods, genre });
       const startMs  = Date.now();
       const result   = await model.generateContent(prompt);
       llmLatencyMs   = Date.now() - startMs;
-      llmModel       = 'gemini-2.0-flash';
+      llmModel       = 'gemini-3.5-flash-lite';
 
       const text     = result.response.text();
       const jsonMatch = text.match(/\{[\s\S]*\}/);
