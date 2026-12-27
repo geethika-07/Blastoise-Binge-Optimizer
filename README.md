@@ -16,7 +16,7 @@ Blastoise is a movie, TV and anime recommendation app that answers one question:
 
 Tell it how much free time you have and what mood you're in. It scores everything in your personal collection, ranks the best matches with Google Gemini, and builds a viewing session that fits your time, with a short AI explanation of why each pick works.
 
-*(This repository is a copy of the DBMS course project, published here as **MovieRecommendation**.)*
+
 
 ---
 
